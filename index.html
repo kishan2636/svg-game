@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.W.G. Terminal // Futura</title>
+    <style>
+        :root {
+            --bg-color: #050a1f;
+            --neon-blue: #00f3ff;
+            --neon-pink: #ff00ea;
+            --neon-green: #39ff14;
+            --neon-red: #ff073a;
+            --neon-yellow: #faff00;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: #fff;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            background-image: radial-gradient(circle at center, #0a1128 0%, #000000 100%);
+        }
+
+        .cyber-console {
+            background: rgba(10, 20, 40, 0.8);
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.5), inset 0 0 20px rgba(0, 243, 255, 0.2);
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            width: 400px;
+            position: relative;
+        }
+
+        .cyber-console::before {
+            content: "SYS.VER.9.0.1";
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: var(--bg-color);
+            color: var(--neon-blue);
+            padding: 0 10px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        h1 {
+            color: var(--neon-pink);
+            text-shadow: 0 0 10px var(--neon-pink);
+            letter-spacing: 4px;
+            margin-bottom: 30px;
+        }
+
+        .display-screen {
+            background: #000;
+            border: 1px solid #333;
+            padding: 20px;
+            margin-bottom: 30px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 1);
+            position: relative;
+        }
+
+        .display-screen p {
+            margin: 5px 0;
+            font-size: 16px;
+            color: #888;
+        }
+
+        .highlight {
+            color: var(--neon-blue);
+            text-shadow: 0 0 5px var(--neon-blue);
+            font-weight: bold;
+        }
+
+        .outcome {
+            font-size: 28px;
+            margin-top: 15px;
+            letter-spacing: 2px;
+            animation: pulse 1.5s infinite alternate;
+        }
+
+        .WIN {
+            color: var(--neon-green);
+            text-shadow: 0 0 10px var(--neon-green);
+        }
+
+        .LOSE {
+            color: var(--neon-red);
+            text-shadow: 0 0 10px var(--neon-red);
+        }
+
+        .DRAW {
+            color: var(--neon-yellow);
+            text-shadow: 0 0 10px var(--neon-yellow);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        button {
+            flex: 1;
+            background: transparent;
+            color: var(--neon-blue);
+            border: 1px solid var(--neon-blue);
+            padding: 15px 10px;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        button:hover {
+            background: var(--neon-blue);
+            color: #000;
+            box-shadow: 0 0 15px var(--neon-blue);
+            transform: translateY(-2px);
+        }
+
+        .quit-btn {
+            margin-top: 25px;
+            width: 100%;
+            border-color: var(--neon-pink);
+            color: var(--neon-pink);
+        }
+
+        .quit-btn:hover {
+            background: var(--neon-pink);
+            box-shadow: 0 0 15px var(--neon-pink);
+            color: #000;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 0.8;
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+        }
+
+        /* Scanline effect */
+        .scanlines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="scanlines"></div>
+
+    <div class="cyber-console" id="game-ui">
+        <h1>S.W.G_PROTOCOL</h1>
+
+        <div class="display-screen" id="display">
+            <p style="color: var(--neon-blue); text-shadow: 0 0 5px var(--neon-blue);">SYSTEM READY...</p>
+            <p>AWAITING USER INPUT.</p>
+        </div>
+
+        <div class="controls">
+            <button onclick="playGame('S')">SNAKE</button>
+            <button onclick="playGame('W')">WATER</button>
+            <button onclick="playGame('G')">GUN</button>
+        </div>
+
+        <button class="quit-btn" onclick="quitGame()">TERMINATE</button>
+    </div>
+
+    <script>
+        // Game Logic mirroring your Python matrix
+        const res = [
+            ["DRAW", "WIN", "LOSE"], // 0: Snake
+            ["LOSE", "DRAW", "WIN"], // 1: Water
+            ["WIN", "LOSE", "DRAW"]  // 2: Gun
+        ];
+
+        const choicesMap = { 'S': 0, 'W': 1, 'G': 2 };
+        const namesMap = ["SNAKE", "WATER", "GUN"];
+        const displayScreen = document.getElementById('display');
+        const gameUI = document.getElementById('game-ui');
+
+        function playGame(userIp) {
+            // Computer makes a choice (0, 1, or 2)
+            const compIp = Math.floor(Math.random() * 3);
+            const userIpIndex = choicesMap[userIp];
+
+            // Look up result in the matrix
+            const outcome = res[userIpIndex][compIp];
+
+            // Display results
+            displayScreen.innerHTML = `
+                <p>AI SELECTED: <span class="highlight">${namesMap[compIp]}</span></p>
+                <p>USER SELECTED: <span class="highlight">${namesMap[userIpIndex]}</span></p>
+                <div class="outcome ${outcome}">${outcome}</div>
+            `;
+        }
+
+        function quitGame() {
+            gameUI.innerHTML = `
+                <h1 style="color: var(--neon-red);">CONNECTION TERMINATED</h1>
+                <p style="color: #888;">You have exited the protocol.</p>
+                <button class="quit-btn" style="border-color: var(--neon-blue); color: var(--neon-blue);" onclick="location.reload()">REBOOT SYSTEM</button>
+            `;
+        }
+    </script>
+</body>
+
+</html>
